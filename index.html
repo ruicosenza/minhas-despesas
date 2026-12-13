@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minhas despesas</title>
+<meta name="theme-color" content="#1240e0">
+<meta name="description" content="Controle pessoal de despesas com dados no Google Drive.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="topbar">
+    <h1>Minhas despesas</h1>
+    <button class="icon" id="setB" aria-label="Ajustes e Google Drive">⚙</button>
+  </div>
+  <div class="mnav">
+    <button id="mPrev" aria-label="Mês anterior">‹</button>
+    <b id="mLbl"></b>
+    <button id="mNext" aria-label="Próximo mês">›</button>
+  </div>
+  <button class="sync" id="syncSt" type="button">Carregando…</button>
+</header>
+
+<main>
+  <!-- RESUMO -->
+  <section class="tab" id="tab-resumo" aria-label="Resumo">
+    <div class="kpis" id="kpis"></div>
+    <div class="pad" id="conta"></div>
+    <div class="pad">
+      <div class="row"><h2>Gasto por dia</h2><span class="mut sm" id="daySel"></span></div>
+      <div class="days" id="days"></div>
+      <div class="dlab" id="dlab"></div>
+
+      <div class="row mt"><h2>Cartão por titular</h2><span class="mut sm">compras do mês</span></div>
+      <div class="cats" id="cards"></div>
+
+      <div class="row mt"><h2>Por categoria</h2><button class="lnk" id="budB">Orçamentos</button></div>
+      <div class="cats" id="cats"></div>
+    </div>
+  </section>
+
+  <!-- LANÇAMENTOS -->
+  <section class="tab" id="tab-lanc" aria-label="Lançamentos" hidden>
+    <div class="pad">
+      <div class="row"><h2>Lançamentos</h2><span><button class="lnk" id="selB">Selecionar</button><button class="lnk" id="csvB">Copiar CSV</button></span></div>
+      <input id="qQ" type="search" placeholder="Buscar descrição ou pessoa" aria-label="Buscar">
+      <div class="chips scroll" id="qChips"></div>
+      <div class="chips scroll" id="qCard" aria-label="Filtrar por cartão"></div>
+      <div class="seg fat" id="qFat" hidden><button data-fat="1">Por fatura</button><button data-fat="0">Por data da compra</button></div>
+      <details class="morefilt"><summary>Mais filtros</summary><div class="filt" id="filt"></div></details>
+      <div id="list"></div>
+    </div>
+  </section>
+
+  <!-- PESSOAS -->
+  <section class="tab" id="tab-pessoas" aria-label="Pessoas" hidden>
+    <div class="pad">
+      <h2>Despesas de outras pessoas</h2>
+      <div id="ter"></div>
+    </div>
+  </section>
+
+  <!-- COMPROMISSOS -->
+  <section class="tab" id="tab-comp" aria-label="Compromissos" hidden>
+    <div class="pad">
+      <h2>Compromissos</h2>
+      <div id="next"></div>
+    </div>
+  </section>
+</main>
+
+<button class="fab" id="fab" aria-label="Novo lançamento">+</button>
+
+<nav class="tabs" id="tabs" aria-label="Seções">
+  <button data-tab="resumo" aria-current="page"><span aria-hidden="true">◧</span>Resumo</button>
+  <button data-tab="lanc"><span aria-hidden="true">☰</span>Lançamentos</button>
+  <button data-tab="pessoas"><span aria-hidden="true">👥</span>Pessoas</button>
+  <button data-tab="comp"><span aria-hidden="true">📅</span>Compromissos</button>
+</nav>
+
+<div class="selbar" id="selbar" hidden><span id="selN"></span><input id="selT" placeholder="Nome da pessoa" list="pl"><button class="primary" id="selA">É dela</button><button id="selM">É minha</button><button id="selX">Cancelar</button></div>
+
+<div class="ov" id="ov" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" id="sheet"></div></div>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button id="toastU">Desfazer</button></div>
+<datalist id="dl"></datalist><datalist id="pl"></datalist>
+<input type="file" id="fileIn" accept=".pdf,.xlsx,.xls,.xlsm,.ods,.ofx,.qfx,.csv,.tsv,.txt,.json" hidden multiple>
+
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
