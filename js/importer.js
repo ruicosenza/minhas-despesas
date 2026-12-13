@@ -278,7 +278,7 @@ function classify(r, card, ctx) {
   const pm = /\s*(?:parc(?:ela)?\.?\s*)?(\d{1,2})\s*\/\s*(\d{1,2})\s*$/i.exec(s);
   if (card && pm && +pm[2] > 1 && +pm[1] <= +pm[2]) {
     n = `parcela ${pm[1].padStart(2, '0')}/${pm[2].padStart(2, '0')}`; s = s.slice(0, pm.index).replace(/[\s\-–:]+$/, '').trim();
-    if (+pm[1] > 1 && ctx.close) d = ctx.close;
+    if (+pm[1] > 1 && ctx.close) d = ctx.close; // conta no mês da fatura; a data da compra fica em dc
   }
   s = card ? cardName(s, r.city) : prettify(s);
   if (!c) {
@@ -297,6 +297,11 @@ function classify(r, card, ctx) {
   if (r.fid) x.fid = r.fid;
   if (r.p) x.p = 1;
   if (card && ctx.venc) x.f = ctx.venc;
+  if (card) { // texto como veio na fatura (com a cidade) e data da compra das parcelas
+    const o = [String(r.desc || '').trim(), String(r.city || '').trim()].filter(Boolean).join(' · ');
+    if (o) x.raw = o.slice(0, 80);
+    if (d !== r.d) x.dc = r.d;
+  }
   return x;
 }
 // Chave do estabelecimento para reaproveitar categorias: sem prefixos genéricos ("Boleto", "Pix enviado"...).
@@ -378,7 +383,11 @@ export function buildBatch(file, parsed, existing, cfg, opts = {}) {
   const take = (x, list, j) => {
     const [m] = list.splice(j, 1);
     if (m.p && !x.p && m.src !== 'manual') confirm.push(m.id);
-    else if (x.f && !m.f && m.src !== 'manual') tag.push(m.id); // já existia: só anota de qual fatura é
+    else if (m.src !== 'manual') { // já existia: só completa de qual fatura é, o texto original e a data da compra
+      const patch = {};
+      for (const k of ['f', 'raw', 'dc']) if (x[k] && !m[k]) patch[k] = x[k];
+      if (Object.keys(patch).length) tag.push([m.id, patch]);
+    }
     dup.push(x);
   };
   // 1ª passada: mesma data exata; 2ª (só cartão): até 2 dias de diferença, mesmo valor e titular

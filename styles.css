@@ -145,3 +145,5 @@ body.selecting .fab{display:none}
 .cl{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px}.cl small{display:block;font-size:12px}.cl .num{font-size:15px;white-space:nowrap}
 #conta:empty{display:none}#conta .big{margin:12px 0 0}
 .seg[hidden]{display:none}
+.tx .raw{display:block;font-size:11px;color:var(--mut);opacity:.8;grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dono{display:grid;gap:8px;margin-top:8px}.dono .dc{background:var(--pale);border-radius:10px;padding:4px 12px}.dono .dc .cl:first-child{border-top:0}

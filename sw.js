@@ -1,6 +1,6 @@
 // Service worker: guarda o app no aparelho para abrir sem internet.
 // Os dados ficam no localStorage e no Drive; chamadas ao Google nunca passam pelo cache.
-const V = 'despesas-v11';
+const V = 'despesas-v12';
 const SHELL = ['./', 'index.html', 'styles.css', 'config.js', 'manifest.webmanifest', 'icon.svg', 'icon-192.png',
   'js/app.js', 'js/store.js', 'js/drive.js', 'js/importer.js', 'js/util.js'];
 

@@ -236,6 +236,19 @@ function renderFilters() {
   on('qC', 'c'); on('qO', 'o'); on('qW', 'w'); on('qTr', 'tr', el => el.checked);
 }
 
+// Quadro da fatura: para cada cartão, quanto é de cada dono e quanto disso é parcela.
+function donoBox(L) {
+  const me = WHO()[0], cards = new Map();
+  for (const x of L) {
+    const sg = x.t === 'r' ? -1 : x.t === 'd' ? 1 : 0; if (!sg) continue;
+    const q = x.q || me, c = cards.get(q) || { tot: 0, d: new Map() }; cards.set(q, c);
+    const o = (x._t || me).trim(), e = c.d.get(o) || { v: 0, p: 0 }; c.d.set(o, e);
+    c.tot += sg * x.v; e.v += sg * x.v; if (x.n && /^parcela/.test(x.n)) e.p += sg * x.v;
+  }
+  const order = WHO();
+  const cs = [...cards].sort((a, b) => (order.indexOf(a[0]) + 99) % 99 - (order.indexOf(b[0]) + 99) % 99);
+  return `<div class="dono">${cs.map(([q, c]) => `<div class="dc"><div class="cl"><b>Cartão ${esc(q)}</b><b class="num">${brl(c.tot)}</b></div>${[...c.d].sort((a, b) => b[1].v - a[1].v).map(([o, e]) => `<div class="cl"><span>${esc(o)}${e.p > 0.005 ? `<small class="mut">parcelas ${brl(e.p)}</small>` : ''}</span><span class="num">${brl(e.v)}</span></div>`).join('')}</div>`).join('')}</div>`;
+}
 function renderList(mt) {
   renderFilters(); renderChips(); $('qC').value = F.c; $('qO').value = F.o; $('qW').value = F.w;
   const q = norm(F.q);
@@ -248,7 +261,9 @@ function renderList(mt) {
     const fn = nrm(F.ter).split(/\s+/)[0], re = new RegExp('\\b' + fn + '\\b');
     L = L.filter(x => x._t === F.ter || (x.t === 'r' && x.o !== 'cartao' && !x.p && !has(x, 'terc') && re.test(nrm(x.s))));
   }
-  L.sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : (b.v - a.v));
+  const byFatV = F.o === 'cartao' && F.fat && !F.ter;
+  const dOf = x => byFatV ? (x.dc || x.d) : x.d; // na fatura, cada compra na data em que foi feita
+  L.sort((a, b) => dOf(a) < dOf(b) ? 1 : dOf(a) > dOf(b) ? -1 : (b.v - a.v));
   const byDay = {}; for (const x of L) if (isMine(x) && !x.p) byDay[x.d] = (byDay[x.d] || 0) + x.v;
   let resumo = `${F.ter ? 'Todos os meses · ' : ''}${L.length} lançamentos · débitos ${brl(sum(L.filter(x => x.t === 'd' && !x.p)))}`;
   if (F.o === 'cartao' && F.fat && !F.ter) {
@@ -256,15 +271,16 @@ function renderList(mt) {
     const real = L.filter(x => !x.p);
     resumo = `Fatura${vs.length ? ' com vencimento ' + vs.map(dmy).join(', ') : ' de ' + mLabel(M)} · ${L.length} lançamentos · total ${brl(sum(real.filter(x => x.t === 'd')) - sum(real.filter(x => x.t === 'r')))}<br>seu ${brl(sum(real.filter(isMine)))} · a receber ${brl(sum(real.filter(isTer)))}`;
   }
-  if (F.o === 'cartao' && !F.w) {
+  if (byFatV) resumo += donoBox(L.filter(x => !x.p));
+  else if (F.o === 'cartao' && !F.w) {
     const by = cardByHolder(L.filter(x => !x.p));
     resumo += '<br>' + [...by].filter(([, v]) => v > 0).map(([q, v]) => `${esc(q)} ${brl(v)}`).join(' · ');
   }
   let h = `<p class="mut sm" style="margin:6px 0 0">${resumo}</p>`, cur = '';
   for (const x of L.slice(0, showN)) {
-    if (x.d !== cur) { cur = x.d; h += `<div class="dh"><span>${dmy(cur)}${cur === TODAY ? ' · hoje' : ''}</span><span>${byDay[cur] ? brl(byDay[cur]) : ''}</span></div>`; }
+    if (dOf(x) !== cur) { cur = dOf(x); h += `<div class="dh"><span>${dmy(cur)}${cur === TODAY ? ' · hoje' : ''}</span><span>${!byFatV && byDay[cur] ? brl(byDay[cur]) : ''}</span></div>`; }
     const sg = x.t === 'r' ? '+' : x.t === 't' ? '' : '−';
-    h += `<button class="tx${x.p ? ' prev' : ''}${x.t === 't' ? ' tr' : ''}${SEL ? ' sel' : ''}" data-id="${esc(x.id)}">${SEL ? `<span class="ck"><input type="checkbox" tabindex="-1" ${SEL.has(x.id) ? 'checked' : ''} ${x.t !== 'd' ? 'disabled' : ''}></span>` : ''}<b>${esc(x.s)}${x._t ? `<span class="tag${isRb(x) ? ' ok' : ''}">${isRb(x) ? 'reembolso de ' : 'de '}${esc(x._t)}${x._r ? ' · regra' : ''}</span>` : ''}</b><span class="v ${x.t === 'r' ? 'pos' : ''}">${sg} ${brl(x.v).replace('R$', '').trim()}</span><small>${esc(x.c)} · ${ORIG[x.o] || esc(x.o)}${x.o === 'cartao' && x.q ? ' · ' + esc(x.q) : ''}${x.n ? ' · ' + esc(x.n) : ''}${x.p ? ' · previsto' : ''}${compM(x) !== x.d.slice(0, 7) ? ' · conta em ' + mLabel(compM(x)) : ''}</small></button>`;
+    h += `<button class="tx${x.p ? ' prev' : ''}${x.t === 't' ? ' tr' : ''}${SEL ? ' sel' : ''}" data-id="${esc(x.id)}">${SEL ? `<span class="ck"><input type="checkbox" tabindex="-1" ${SEL.has(x.id) ? 'checked' : ''} ${x.t !== 'd' ? 'disabled' : ''}></span>` : ''}<b>${esc(x.s)}${x._t ? `<span class="tag${isRb(x) ? ' ok' : ''}">${isRb(x) ? 'reembolso de ' : 'de '}${esc(x._t)}${x._r ? ' · regra' : ''}</span>` : ''}</b><span class="v ${x.t === 'r' ? 'pos' : ''}">${sg} ${brl(x.v).replace('R$', '').trim()}</span><small>${esc(x.c)} · ${ORIG[x.o] || esc(x.o)}${x.o === 'cartao' && x.q ? ' · ' + esc(x.q) : ''}${x.n ? ' · ' + esc(x.n) : ''}${x.p ? ' · previsto' : ''}${x.dc && !byFatV ? ' · compra em ' + dmy(x.dc) : ''}${compM(x) !== x.d.slice(0, 7) ? ' · conta em ' + mLabel(compM(x)) : ''}</small>${x.raw ? `<small class="raw">${esc(x.raw)}</small>` : ''}</button>`;
   }
   if (L.length > showN) h += `<button class="more" id="moreB">Mostrar mais ${Math.min(150, L.length - showN)}</button>`;
   if (!L.length) h += `<p class="mut">${TX.length ? 'Nada encontrado com esses filtros neste mês.' : 'Nenhum lançamento ainda. Toque em + para começar, ou importe um extrato em Ajustes.'}</p>`;
@@ -580,7 +596,12 @@ function showImportSilently(batches, sync) {
 // Anota a fatura (vencimento) nos lançamentos do cartão que já existiam e vieram de novo num arquivo.
 function tagFat(batches) {
   const upd = [];
-  for (const b of batches) for (const id of b.tag || []) { const x = store.getTx(id); if (x && !x.f) { const { id: _, ...r } = x; upd.push([id, { ...r, f: b.venc }]); } }
+  for (const b of batches) for (const t of b.tag || []) {
+    const [id, patch] = Array.isArray(t) ? t : [t, { f: b.venc }];
+    const x = store.getTx(id); if (!x) continue;
+    const add = {}; for (const k in patch) if (!x[k]) add[k] = patch[k];
+    if (Object.keys(add).length) { const { id: _, ...r } = x; upd.push([id, { ...r, ...add }]); }
+  }
   if (upd.length) store.putMany(upd);
 }
 // Uma vez por fatura conhecida (cfg.fatura): anota nos lançamentos antigos do cartão (ex.: os migrados) de qual fatura eles são.
