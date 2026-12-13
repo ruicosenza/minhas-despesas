@@ -253,7 +253,7 @@ const KW = [
   [/renner|riachuelo|c&a|zara|centauro|netshoes|asics|nike|adidas/, 'Vestuário'],
 ];
 // categoria que o próprio banco informa (ex.: linha "supermercado BRASILIA" na fatura do Itaú)
-const HINT = [[/^supermerc/, 'Mercado'], [/^restaur/, 'Restaurante'], [/^(saude|health)/, 'Saúde'], [/^educa/, 'Educação'], [/^transporte/, 'Transporte'], [/^viage|^travel/, 'Viagem'], [/^vestu/, 'Vestuário'], [/^lazer|^entret/, 'Lazer'], [/^casa$|^home/, 'Casa'], [/^beleza/, 'Beleza'], [/^pet/, 'Pets']];
+const HINT = [[/^supermerc|^grocer/, 'Mercado'], [/^restaur/, 'Restaurante'], [/^ele[ct]*ronic|^retail|^varejo|^department/, 'Compras'], [/^apparel|^cloth/, 'Vestuário'], [/^(saude|health)/, 'Saúde'], [/^educa/, 'Educação'], [/^transporte/, 'Transporte'], [/^viage|^travel/, 'Viagem'], [/^vestu/, 'Vestuário'], [/^lazer|^entret/, 'Lazer'], [/^casa$|^home/, 'Casa'], [/^beleza/, 'Beleza'], [/^pet/, 'Pets']];
 
 function classify(r, card, ctx) {
   const D = ' ' + norm(r.desc).replace(/([a-z])(?=\d)/g, '$1 ') + ' ';
