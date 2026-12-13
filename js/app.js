@@ -3,7 +3,7 @@ import * as store from './store.js';
 import * as drive from './drive.js';
 import * as imp from './importer.js';
 
-const CATS = { d: ['Mercado', 'Restaurante', 'Transporte', 'Carro', 'Moradia', 'Telefone', 'Educação', 'Saúde', 'Academia', 'Beleza', 'Pets', 'Vestuário', 'Casa', 'Compras', 'Assinaturas', 'Viagem', 'Lazer', 'Seguros', 'Impostos', 'Pix a pessoas', 'Tarifas', 'Cartão (sem detalhe)', 'Outros'], r: ['Salário/Empresa', 'Pix recebido', 'Reembolso de terceiro', 'Rendimentos', 'Outras receitas'], t: ['Pagamento de fatura', 'Entre contas'] };
+const CATS = { d: ['Mercado', 'Restaurante', 'Transporte', 'Carro', 'Moradia', 'Telefone', 'Educação', 'Saúde', 'Academia', 'Beleza', 'Pets', 'Vestuário', 'Casa', 'Compras', 'Assinaturas', 'Serviços', 'Viagem', 'Lazer', 'Seguros', 'Impostos', 'Pix a pessoas', 'Tarifas', 'Cartão (sem detalhe)', 'Outros'], r: ['Salário/Empresa', 'Pix recebido', 'Reembolso de terceiro', 'Rendimentos', 'Outras receitas'], t: ['Pagamento de fatura', 'Entre contas'] };
 const ORIG = { conta: 'Conta', cartao: 'Cartão', dinheiro: 'Dinheiro', outro: 'Outro' };
 const TIPOS = [['d', 'Despesa'], ['r', 'Receita'], ['t', 'Transferência']];
 const RB = 'Reembolso de terceiro';
